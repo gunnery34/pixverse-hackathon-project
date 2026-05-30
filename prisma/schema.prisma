@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model SearchQuery {
+  id        String         @id @default(cuid())
+  prompt    String
+  normalizedPrompt String?
+  createdAt DateTime       @default(now())
+  results   SearchResult[]
+
+  @@index([normalizedPrompt])
+}
+
+model Place {
+  id        String       @id @default(cuid())
+  name      String
+  address   String?
+  city      String?
+  province  String?
+  lat       Float
+  lng       Float
+  rating    Float?
+  sourceUrl String?
+  createdAt DateTime     @default(now())
+
+  results   SearchResult[]
+  menus     MenuItem[]
+
+  @@index([lat, lng])
+}
+
+model SearchResult {
+  id            String      @id @default(cuid())
+  searchQueryId String
+  placeId       String
+  rank          Int
+
+  searchQuery SearchQuery @relation(fields: [searchQueryId], references: [id], onDelete: Cascade)
+  place       Place       @relation(fields: [placeId], references: [id], onDelete: Cascade)
+
+  @@unique([searchQueryId, placeId])
+  @@index([searchQueryId, rank])
+}
+
+model MenuItem {
+  id          String   @id @default(cuid())
+  placeId     String
+  name        String
+  description String?
+  rating      Float    @default(4)
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+
+  place Place @relation(fields: [placeId], references: [id], onDelete: Cascade)
+
+  @@unique([placeId, name])
+  @@index([placeId, rating])
+}
